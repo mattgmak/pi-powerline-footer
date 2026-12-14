@@ -1033,6 +1033,12 @@ export function colorEditorBorder(editor: unknown, text: string): string {
     : `${getFgAnsiCode("sep")}${text}${ansi.reset}`;
 }
 
+/** True when pi-vimify owns the editor and paints its own mode marker. */
+function vimifyMarked(editor: unknown): boolean {
+  return typeof editor === "object" && editor !== null
+    && Reflect.get(editor, Symbol.for("vimify.editor")) === true;
+}
+
 export function renderFastPowerlineEditor(
   editor: unknown,
   width: number,
@@ -1070,7 +1076,8 @@ export function renderFastPowerlineEditor(
   };
   const promptGlyph = options.bashModeActive ? "$" : ">";
   const prompt = `${ansi.getFgAnsi(200, 200, 200)}${promptGlyph}${ansi.reset}`;
-  const promptPrefix = ` ${prompt} `;
+  // pi-vimify paints its own mode marker and keeps one plain space.
+  const promptPrefix = vimifyMarked(editor) ? "" : ` ${prompt} `;
   const contPrefix = "   ";
 
   const lines = [border(viewport.hasBefore ? "↑" : "─")];
@@ -3504,7 +3511,8 @@ export default function powerlineFooter(pi: ExtensionAPI) {
           const promptGlyph = bashModeActive ? "$" : ">";
           const promptColor = ansi.getFgAnsi(200, 200, 200);
           const prompt = `${promptColor}${promptGlyph}${ansi.reset}`;
-          const promptPrefix = ` ${prompt} `;
+          // pi-vimify paints its own mode marker and keeps one plain space.
+          const promptPrefix = vimifyMarked(editor) ? "" : ` ${prompt} `;
           const contPrefix = "   ";
           const contentWidth = Math.max(1, width - 3);
           const lines = editorPerf.options.enabled
