@@ -1078,7 +1078,7 @@ export function renderFastPowerlineEditor(
   const prompt = `${ansi.getFgAnsi(200, 200, 200)}${promptGlyph}${ansi.reset}`;
   // pi-vimify paints its own mode marker and keeps one plain space.
   const promptPrefix = vimifyMarked(editor) ? "" : ` ${prompt} `;
-  const contPrefix = "   ";
+  const contPrefix = vimifyMarked(editor) ? " " : "   ";
 
   const lines = [border(viewport.hasBefore ? "↑" : "─")];
   for (let index = 0; index < viewport.lines.length; index++) {
@@ -3513,7 +3513,7 @@ export default function powerlineFooter(pi: ExtensionAPI) {
           const prompt = `${promptColor}${promptGlyph}${ansi.reset}`;
           // pi-vimify paints its own mode marker and keeps one plain space.
           const promptPrefix = vimifyMarked(editor) ? "" : ` ${prompt} `;
-          const contPrefix = "   ";
+          const contPrefix = vimifyMarked(editor) ? " " : "   ";
           const contentWidth = Math.max(1, width - 3);
           const lines = editorPerf.options.enabled
             ? editorPerf.measure("editor.render.base", () => originalRender(contentWidth))
